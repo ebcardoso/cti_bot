@@ -1,14 +1,12 @@
-from selenium import webdriver
+import lib_chrome
 from selenium.webdriver.common.by import By
 from bs4 import BeautifulSoup
 
-def op_importar(bot, msg, env_vars, chrome_options):
+def op_importar(bot, msg, env_vars):
     print("-----Iniciando busca do chamado")
 
     # Instância do navegador
-    driver = webdriver.Chrome(options=chrome_options)
-    driver.set_page_load_timeout(30)
-    driver.implicitly_wait(10)
+    driver = lib_chrome.start_driver()
 
     try:
         # Extraindo o número do ticket

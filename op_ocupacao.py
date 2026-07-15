@@ -1,15 +1,13 @@
-from selenium import webdriver
+import lib_chrome
 from selenium.webdriver.common.by import By
 from bs4 import BeautifulSoup
 
-def op_ocupacao(bot, msg, env_vars, chrome_options):
+def op_ocupacao(bot, msg, env_vars):
     message_await = bot.reply_to(msg, "Aguarde enquanto buscamos as informações...")
     print("-----Buscando ocupação do setor")
 
     # Instância do navegador
-    driver = webdriver.Chrome(options=chrome_options)
-    driver.set_page_load_timeout(30)
-    driver.implicitly_wait(10)
+    driver = lib_chrome.start_driver()
 
     try:
         driver.get("https://suap.ifrn.edu.br/accounts/login/")

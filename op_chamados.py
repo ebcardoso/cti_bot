@@ -1,13 +1,13 @@
-from selenium import webdriver
+import lib_chrome
+from lib_date import should_send_ticket
 from selenium.webdriver.common.by import By
 from bs4 import BeautifulSoup
-from lib_date import should_send_ticket
 
-def op_chamados(bot, chat_id_list, env_vars, chrome_options):
+def op_chamados(bot, chat_id_list, env_vars):
     print("-----Iniciando Verificacao")
-    driver = webdriver.Chrome(options=chrome_options)
-    driver.set_page_load_timeout(30)
-    driver.implicitly_wait(10)
+
+    # Instância do navegador
+    driver = lib_chrome.start_driver()
 
     try:
         # Instância do navegador
