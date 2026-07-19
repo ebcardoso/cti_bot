@@ -6,7 +6,7 @@ class LibSqlConnection:
     def __init__(self):
         self._db = sqlite3.connect('database.db', check_same_thread = False)
         self._sql = self._db.cursor()
-        self._sql.execute("CREATE TABLE IF NOT EXISTS users(chat_id TEXT)")
+        self._sql.execute("CREATE TABLE IF NOT EXISTS users(chat_id TEXT, is_allowed INTEGER DEFAULT 0)")
         self._db.commit()
 
     # Armazena o chat_id dos novos usuários do bot
@@ -24,5 +24,12 @@ class LibSqlConnection:
 
     # Retorna a lista com o ID de todos os usuários cadastrados no bot
     def get_chat_id_list(self):
-        list_chat_id = self._sql.execute("SELECT chat_id FROM users")
+        list_chat_id = self._sql.execute("SELECT chat_id FROM users WHERE is_allowed=1")
         return [row[0] for row in list_chat_id.fetchall()]
+
+    # Verifica se o usuário que tenta realizar a operação é permitido no bot
+    def user_is_allowed(self, chat_id):
+        verification = self._sql.execute(f"SELECT chat_id FROM users WHERE chat_id='{chat_id}' and is_allowed=1").fetchone()
+        if verification is None:
+            return False
+        return True

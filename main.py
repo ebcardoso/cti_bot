@@ -43,11 +43,27 @@ def desinscrever(msg:telebot.types.Message):
 # /importar <numero-do-ticket>
 @bot.message_handler(['importar'])
 def importar(msg:telebot.types.Message):
+    # Verifica se o usuário é permitido no bot
+    try:
+        if sql_connection.user_is_allowed(msg.chat.id) is False:
+            return
+    except Exception as e:
+        print(f"Error: {e}")
+        return
+
     op_importar(bot, msg, env_vars)
 
 # /ocupacao
 @bot.message_handler(['ocupacao'])
 def ocupacao(msg:telebot.types.Message):
+    # Verifica se o usuário é permitido no bot
+    try:
+        if sql_connection.user_is_allowed(msg.chat.id) is False:
+            return
+    except Exception as e:
+        print(f"Error: {e}")
+        return
+
     op_ocupacao(bot, msg, env_vars)
 
 # Faz a verificação de tickets a cada 10 minutos
