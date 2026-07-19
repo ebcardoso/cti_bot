@@ -16,5 +16,6 @@ pip3 install selenium beautifulsoup4 telebot
 
 # Comandos
 - **/start** - Cadastrar-se no bot.
-- **/desinscrever** - Desinscrever-se do bot.
+- **/unsubscribe** - Desinscrever-se do bot.
 - **/importar [id_chamado]** - Importar um chamado a partir do seu ID.
+- **/ocupacao** - Mostrar a ocupação atual da equipe de trabalho.

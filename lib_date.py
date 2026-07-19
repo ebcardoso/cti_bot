@@ -1,4 +1,5 @@
 from datetime import datetime
+from datetime import date
 
 # Converte a data no formato do SUAP em um datetime
 def date_parser(date_str):
@@ -31,3 +32,12 @@ def should_send_ticket(ticket_date):
         return(True)
     else:
         return(False)
+    
+# Verifica se o horário atual é período permitido para operações no BOT
+def within_time_range(initial_time, final_time):
+    parsed_initial_time = datetime.strptime(f"{date.today()} {initial_time}:00", "%Y-%m-%d %H:%M:%S")
+    parsed_final_time = datetime.strptime(f"{date.today()} {final_time}:00", "%Y-%m-%d %H:%M:%S")
+
+    if (datetime.now() > parsed_initial_time) and (datetime.now() < parsed_final_time):
+        return True
+    return False
