@@ -1,12 +1,19 @@
 import lib_chrome
+import lib_logs
+from datetime import datetime
 from selenium.webdriver.common.by import By
 from bs4 import BeautifulSoup
 
 def op_importar(bot, msg, env_vars):
-    print("-----Iniciando busca do chamado")
+    print(datetime.now().strftime("%Y-%m-%d_%H:%M:%S")+" -----Iniciando busca do chamado")
 
     # Instância do navegador
-    driver = lib_chrome.start_driver()
+    try:
+        driver = lib_chrome.start_driver()
+    except Exception as e:
+        lib_logs.save_error_log(str(e))
+        print(datetime.now().strftime("%Y-%m-%d_%H:%M:%S")+" -----Falha ao buscar o chamado")
+        return
 
     try:
         # Extraindo o número do ticket
@@ -47,8 +54,9 @@ def op_importar(bot, msg, env_vars):
         ticket["opener"] = opener
 
         bot.send_message(msg.chat.id, "⚠️CHAMADO⚠️"+"\n\n- Tipo: "+ticket["type"]+".\n- Descrição: "+ticket["description"]+"\n\n- Interessado: "+ticket["opener"]+"\n\n"+ticket["link"])
-        print("-----Verificação Concluída")
-    except:
-        print("-----Falha ao buscar o chamado")
+        print(datetime.now().strftime("%Y-%m-%d_%H:%M:%S")+" -----Busca do chamado concluída")
+    except Exception as e:
+        lib_logs.save_error_log(str(e))
+        print(datetime.now().strftime("%Y-%m-%d_%H:%M:%S")+" -----Falha ao buscar o chamado")
     finally:
         driver.quit()

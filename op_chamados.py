@@ -1,13 +1,20 @@
 import lib_chrome
+import lib_logs
+from datetime import datetime
 from lib_date import should_send_ticket
 from selenium.webdriver.common.by import By
 from bs4 import BeautifulSoup
 
 def op_chamados(bot, chat_id_list, env_vars):
-    print("-----Iniciando Verificacao")
+    print(datetime.now().strftime("%Y-%m-%d_%H:%M:%S")+" -----Iniciando Verificacao de Chamados")
 
     # Instância do navegador
-    driver = lib_chrome.start_driver()
+    try:
+        driver = lib_chrome.start_driver()
+    except Exception as e:
+        lib_logs.save_error_log(str(e))
+        print(datetime.now().strftime("%Y-%m-%d_%H:%M:%S")+" -----Falha ao Realizar Verificacao")
+        return
 
     try:
         # Instância do navegador
@@ -30,12 +37,6 @@ def op_chamados(bot, chat_id_list, env_vars):
 
         # Obtendo os cards dos chamados
         tickets_scrap = soup.find_all('div', class_='general-box')
-
-        # Imprimindo Log
-        try:
-            print("Chamados Analisados: "+str(len(tickets_scrap)))
-        except:
-            print("Chamados Analisados: ")
 
         # Separando os dados dos cards dos chamados
         tickets_list = []
@@ -64,13 +65,12 @@ def op_chamados(bot, chat_id_list, env_vars):
                 bot.send_message(chat_id, "⚠️NOVO CHAMADO⚠️"+"\n\n- Tipo: "+ticket["type"]+".\n- Descrição: "+ticket["description"]+"\n\n- Interessado: "+ticket["opener"]+"\n- Data de Abertura: "+ticket["opening_date"]+"\n\n"+ticket["link"])
 
         # Imprimindo Log
-        try:
-            print("Chamados Enviados: "+str(len(tickets_list)))
-        except:
-            print("Chamados Enviados: ")
+        print(datetime.now().strftime("%Y-%m-%d_%H:%M:%S")+" ---Chamados Analisados: "+str(len(tickets_scrap)))
+        print(datetime.now().strftime("%Y-%m-%d_%H:%M:%S")+" ---Chamados Enviados: "+str(len(tickets_list)))
 
-        print("-----Verificação Concluída")
-    except:
-        print("-----Falha ao Realizar Verificacao")
+        print(datetime.now().strftime("%Y-%m-%d_%H:%M:%S")+" -----Verificação Concluída")
+    except Exception as e:
+        lib_logs.save_error_log(str(e))
+        print(datetime.now().strftime("%Y-%m-%d_%H:%M:%S")+" -----Falha ao Realizar Verificacao")
     finally:
         driver.quit()

@@ -1,5 +1,6 @@
 .env
 localenv/*
 local_env/*
+logs/*
 __pycache__
 database.db

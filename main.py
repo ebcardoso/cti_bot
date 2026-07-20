@@ -2,6 +2,7 @@ import time
 import telebot
 import threading
 import lib_date
+import lib_logs
 from lib_sql_connection import LibSqlConnection
 from op_chamados import op_chamados
 from op_importar import op_importar
@@ -33,7 +34,7 @@ def start(msg:telebot.types.Message):
     try:
         sql_connection.store_chat_id(msg.chat.id)
     except Exception as e:
-        print(f"Error: {e}")
+        lib_logs.save_error_log(str(e))
 
 # /unsubscribe
 @bot.message_handler(['unsubscribe'])
@@ -42,7 +43,7 @@ def unsubscribe(msg:telebot.types.Message):
     try:
         sql_connection.delete_chat_id(msg.chat.id)
     except Exception as e:
-        print(f"Error: {e}")
+        lib_logs.save_error_log(str(e))
 
 # /importar <numero-do-ticket>
 @bot.message_handler(['importar'])
@@ -64,8 +65,6 @@ def ocupacao(msg:telebot.types.Message):
 # Faz a verificação de tickets a cada 10 minutos
 def refresh_new_tickets():
     while(True):
-        print("chegou aqui")
-        print(lib_date.within_time_range(env_vars["allowed_initial_time"], env_vars["allowed_final_time"]))
         if lib_date.within_time_range(env_vars["allowed_initial_time"], env_vars["allowed_final_time"]) is True:
             chats_id = sql_connection.get_chat_id_list()
             op_chamados(bot, chats_id, env_vars)
@@ -85,7 +84,7 @@ def check_permissions(chat_id):
         if sql_connection.user_is_allowed(chat_id) is False:
             return False
     except Exception as e:
-        print(f"Error: {e}")
+        lib_logs.save_error_log(str(e))
         return False
     
     # Verifica se está no horário permitido

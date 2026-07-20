@@ -1,13 +1,21 @@
 import lib_chrome
+import lib_logs
+from datetime import datetime
 from selenium.webdriver.common.by import By
 from bs4 import BeautifulSoup
 
 def op_ocupacao(bot, msg, env_vars):
     message_await = bot.reply_to(msg, "Aguarde enquanto buscamos as informações...")
-    print("-----Buscando ocupação do setor")
+    print(datetime.now().strftime("%Y-%m-%d_%H:%M:%S")+" -----Buscando ocupação atual do setor")
 
     # Instância do navegador
-    driver = lib_chrome.start_driver()
+    try:
+        driver = lib_chrome.start_driver()
+    except Exception as e:
+        lib_logs.save_error_log(str(e))
+        print(datetime.now().strftime("%Y-%m-%d_%H:%M:%S")+" -----Falha ao buscar as informações")
+        bot.delete_message(msg.chat.id, message_await.message_id)
+        return
 
     try:
         driver.get("https://suap.ifrn.edu.br/accounts/login/")
@@ -54,9 +62,10 @@ def op_ocupacao(bot, msg, env_vars):
             response = response+f"\n- {pl['name']}: {pl['number_of_tickets']}"
         bot.send_message(msg.chat.id, response)
 
-        print("-----Verificação finalizada")
-    except:
-        print("Erro ao buscar informações.")
+        print(datetime.now().strftime("%Y-%m-%d_%H:%M:%S")+" -----Verificação finalizada")
+    except Exception as e:
+        lib_logs.save_error_log(str(e))
+        print(datetime.now().strftime("%Y-%m-%d_%H:%M:%S")+" -----Erro ao buscar ocupaçao do setor")
     finally:
         bot.delete_message(msg.chat.id, message_await.message_id)
         driver.quit()
