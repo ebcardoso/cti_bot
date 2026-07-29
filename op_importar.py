@@ -59,6 +59,6 @@ def op_importar(bot, msg, env_vars):
     except Exception as e:
         lib_logs.save_error_log(str(e))
         lib_logs.print_log("-----Falha ao buscar o chamado")
-        bot.delete_message(msg.chat.id, message_await.message_id)
     finally:
+        bot.delete_message(msg.chat.id, message_await.message_id)
         driver.quit()
