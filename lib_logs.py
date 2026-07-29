@@ -1,6 +1,9 @@
 from datetime import datetime
 from pathlib import Path
 
+def print_log(log):
+    print(datetime.now().strftime("%Y-%m-%d_%H:%M:%S")+" "+log)
+
 def save_error_log(error_log):
     # Criando o título do arquivo
     file_title = datetime.now().strftime("%Y-%m-%d_%H:%M:%S.%f"+"_error")

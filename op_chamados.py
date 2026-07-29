@@ -1,19 +1,18 @@
 import lib_chrome
 import lib_logs
-from datetime import datetime
 from lib_date import should_send_ticket
 from selenium.webdriver.common.by import By
 from bs4 import BeautifulSoup
 
 def op_chamados(bot, chat_id_list, env_vars):
-    print(datetime.now().strftime("%Y-%m-%d_%H:%M:%S")+" -----Iniciando Verificacao de Chamados")
+    lib_logs.print_log("-----Iniciando Verificação de Chamados")
 
     # Instância do navegador
     try:
         driver = lib_chrome.start_driver()
     except Exception as e:
         lib_logs.save_error_log(str(e))
-        print(datetime.now().strftime("%Y-%m-%d_%H:%M:%S")+" -----Falha ao Realizar Verificacao")
+        lib_logs.print_log("-----Falha ao Realizar Verificacao")
         return
 
     try:
@@ -65,12 +64,12 @@ def op_chamados(bot, chat_id_list, env_vars):
                 bot.send_message(chat_id, "⚠️NOVO CHAMADO⚠️"+"\n\n- Tipo: "+ticket["type"]+".\n- Descrição: "+ticket["description"]+"\n\n- Interessado: "+ticket["opener"]+"\n- Data de Abertura: "+ticket["opening_date"]+"\n\n"+ticket["link"])
 
         # Imprimindo Log
-        print(datetime.now().strftime("%Y-%m-%d_%H:%M:%S")+" ---Chamados Analisados: "+str(len(tickets_scrap)))
-        print(datetime.now().strftime("%Y-%m-%d_%H:%M:%S")+" ---Chamados Enviados: "+str(len(tickets_list)))
+        lib_logs.print_log("---Chamados Analisados: "+str(len(tickets_scrap)))
+        lib_logs.print_log("---Chamados Enviados: "+str(len(tickets_list)))
 
-        print(datetime.now().strftime("%Y-%m-%d_%H:%M:%S")+" -----Verificação Concluída")
+        lib_logs.print_log("-----Verificação Concluída")
     except Exception as e:
         lib_logs.save_error_log(str(e))
-        print(datetime.now().strftime("%Y-%m-%d_%H:%M:%S")+" -----Falha ao Realizar Verificacao")
+        lib_logs.print_log("-----Falha ao Realizar Verificação")
     finally:
         driver.quit()

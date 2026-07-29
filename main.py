@@ -67,15 +67,14 @@ def refresh_new_tickets():
     while(True):
         if lib_date.within_time_range(env_vars["allowed_initial_time"], env_vars["allowed_final_time"]) is True:
             chats_id = sql_connection.get_chat_id_list()
-            op_chamados(bot, chats_id, env_vars)
+            
+            thread_find_tickets = threading.Thread(
+                target=op_chamados,
+                args=(bot, chats_id, env_vars),
+                daemon=True
+            )
+            thread_find_tickets.start()
         time.sleep(600) # Nova verificação em 10 minutos
-
-# Cria nova thread para fazer a busca de chamados
-thread_refresh = threading.Thread(
-    target=refresh_new_tickets,
-    daemon=True
-)
-thread_refresh.start()
 
 # Checagem das permissões para utilizar o bot
 def check_permissions(chat_id):
@@ -92,6 +91,13 @@ def check_permissions(chat_id):
         return False
     
     return True
+
+# Thread que executa a busca de chamados a cada período de tempo
+thread_refresh = threading.Thread(
+    target=refresh_new_tickets,
+    daemon=True
+)
+thread_refresh.start()
 
 print("Bot Iniciado!")
 bot.infinity_polling()
