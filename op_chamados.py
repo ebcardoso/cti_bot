@@ -49,7 +49,7 @@ def op_chamados(bot, chat_id_list, env_vars):
                 ticket.append(ticket_data.find('dd').get_text())
 
             # Checagem da Data
-            if (should_send_ticket(ticket[4])):
+            if (should_send_ticket(ticket[4], env_vars["seconds_to_refresh"])):
                 tickets_list.append({
                     "link": ticket[0],
                     "type": ticket[1],

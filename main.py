@@ -16,6 +16,7 @@ env_vars = {
     "password": env.readline().strip(),
     "allowed_initial_time": env.readline().strip(),
     "allowed_final_time": env.readline().strip(),
+    "seconds_to_refresh": int(env.readline().strip()),
 }
 
 # Inicia o banco de dados
@@ -74,7 +75,7 @@ def refresh_new_tickets():
                 daemon=True
             )
             thread_find_tickets.start()
-        time.sleep(600) # Nova verificação em 10 minutos
+        time.sleep(env_vars["seconds_to_refresh"]) # Nova verificação em 10 minutos
 
 # Checagem das permissões para utilizar o bot
 def check_permissions(chat_id):

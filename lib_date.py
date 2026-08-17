@@ -24,11 +24,12 @@ def date_parser(date_str):
     formatted_datetime = datetime.strptime(formatted_date, "%d/%m/%Y %H:%M")
     return(formatted_datetime)
 
-# Checa se a data do ticket é menos de 10 minutos que a hora atual
-def should_send_ticket(ticket_date):
+# Checa se a data do ticket está dentro do período de atualização definido nas env_vars
+def should_send_ticket(ticket_date, seconds_to_refresh):
     difference = datetime.now() - date_parser(ticket_date)
-    minutes = difference.total_seconds() / 60
-    if (minutes <= 10):
+    seconds = difference.total_seconds()
+
+    if (seconds <= seconds_to_refresh):
         return(True)
     else:
         return(False)
