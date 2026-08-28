@@ -17,6 +17,7 @@ env_vars = {
     "allowed_initial_time": env.readline().strip(),
     "allowed_final_time": env.readline().strip(),
     "seconds_to_refresh": int(env.readline().strip()),
+    "seconds_to_buffer": int(env.readline().strip()),
 }
 
 # Inicia o banco de dados
@@ -67,11 +68,15 @@ def ocupacao(msg:telebot.types.Message):
 def refresh_new_tickets():
     while(True):
         if lib_date.within_time_range(env_vars["allowed_initial_time"], env_vars["allowed_final_time"]) is True:
+            # Exclui os chamados mais antigos
+            sql_connection.delete_old_tickets(env_vars["seconds_to_buffer"])
+
+            # Busca os usuários permitidos no bot
             chats_id = sql_connection.get_chat_id_list()
             
             thread_find_tickets = threading.Thread(
                 target=op_chamados,
-                args=(bot, chats_id, env_vars),
+                args=(bot, chats_id, env_vars, sql_connection),
                 daemon=True
             )
             thread_find_tickets.start()
