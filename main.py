@@ -25,6 +25,7 @@ class main:
             "allowed_initial_time": "ALLOWED_INITIAL_TIME",
             "allowed_final_time": "ALLOWED_FINAL_TIME",
             "seconds_to_refresh": "SECONDS_TO_REFRESH",
+            "seconds_to_buffer": "SECONDS_TO_BUFFER",
         }
         missing_keys = [key for key in env_keys.values() if os.getenv(key) is None]
         if missing_keys:
@@ -36,6 +37,7 @@ class main:
             key: os.environ[env_key] for key, env_key in env_keys.items()
         }
         self.env_vars["seconds_to_refresh"] = int(self.env_vars["seconds_to_refresh"])
+        self.env_vars["seconds_to_buffer"] = int(self.env_vars["seconds_to_buffer"])
 
         self.sql_connection = LibSqlConnection()
         self.bot = telebot.TeleBot(self.env_vars["token"])
@@ -73,17 +75,24 @@ class main:
         if self.can_use_bot(msg.chat.id):
             op_ocupacao(self.bot, msg, self.env_vars)
 
-    # Local functions
+    #################
+    # Métodos locais
     def refresh_new_tickets(self):
         while True:
             if lib_date.within_time_range(
                 self.env_vars["allowed_initial_time"],
                 self.env_vars["allowed_final_time"],
             ):
+                # Exclui os chamados mais antigos
+                self.sql_connection.delete_old_tickets(self.env_vars["seconds_to_buffer"])
+
+                # Busca os usuários permitidos no bot
                 chats_id = self.sql_connection.get_chat_id_list()
+
+                # Thread que busca os chamados novos e envia aos usuários cadastrados
                 thread_find_tickets = threading.Thread(
                     target=op_chamados,
-                    args=(self.bot, chats_id, self.env_vars),
+                    args=(self.bot, chats_id, self.env_vars, self.sql_connection),
                     daemon=True,
                 )
                 thread_find_tickets.start()
