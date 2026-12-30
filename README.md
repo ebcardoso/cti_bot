@@ -25,6 +25,7 @@ CTI_PASSWORD=sua-senha-suap
 ALLOWED_INITIAL_TIME=08:00 #Hora inicial do intervalo de execução do bot
 ALLOWED_FINAL_TIME=18:00 #Hora final do intervalo de execução do bot
 SECONDS_TO_REFRESH=600 #Intervalo de segundos para atualizar os chamados
+SECONDS_TO_BUFFER=86400 #Intervalo de segundos para salvar no buffer
 ```
 
 # Comandos
