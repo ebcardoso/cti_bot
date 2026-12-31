@@ -1,11 +1,7 @@
 import lib_chrome
 import lib_logs
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.support.ui import WebDriverWait
+import lib_suap
 from bs4 import BeautifulSoup
-
-WAIT_TIMEOUT_SECONDS = 15
 
 def op_ocupacao(bot, msg, env_vars):
     message_await = bot.reply_to(msg, "Aguarde enquanto buscamos as informações...")
@@ -21,30 +17,11 @@ def op_ocupacao(bot, msg, env_vars):
         return
 
     try:
-        # Acessa a página de login do SUAP
-        driver.get("https://suap.ifrn.edu.br/accounts/login/")
-        wait = WebDriverWait(driver, WAIT_TIMEOUT_SECONDS)
-
-        # Preenche os campos do login
-        username_field = wait.until(
-            EC.visibility_of_element_located((By.NAME, "username"))
-        )
-        password_field = wait.until(
-            EC.visibility_of_element_located((By.NAME, "password"))
-        )
-        username_field.send_keys(env_vars["username"])
-        password_field.send_keys(env_vars["password"])
-
-        # Clica no botão de login
-        btn = wait.until(EC.element_to_be_clickable((By.CLASS_NAME, "success")))
-        btn.click()
-        wait.until(EC.invisibility_of_element_located((By.NAME, "username")))
+        # Login no SUAP
+        wait = lib_suap.login_suap(driver, env_vars)
 
         # Acessa a área de atendentes
-        driver.get("https://suap.ifrn.edu.br/centralservicos/relatorio_atendentes/?grupo_atendimento=30&uo=&atendentes_form=Aguarde...")
-        wait.until(
-            EC.presence_of_element_located((By.CSS_SELECTOR, "div.card h4"))
-        )
+        lib_suap.page_report_attendants(driver, wait)
 
         # Extraindo os atendentes e montando a resposta
         html = driver.page_source

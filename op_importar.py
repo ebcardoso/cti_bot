@@ -1,11 +1,7 @@
 import lib_chrome
 import lib_logs
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.support.ui import WebDriverWait
+import lib_suap
 from bs4 import BeautifulSoup
-
-WAIT_TIMEOUT_SECONDS = 15
 
 def op_importar(bot, msg, env_vars):
     message_await = bot.reply_to(msg, "Aguarde enquanto buscamos o chamado...")
@@ -24,44 +20,11 @@ def op_importar(bot, msg, env_vars):
         # Extraindo o número do ticket
         _, ticket_id = msg.text.split()
 
-        # Acessa a página de login do SUAP
-        driver.get("https://suap.ifrn.edu.br/accounts/login/")
-        wait = WebDriverWait(driver, WAIT_TIMEOUT_SECONDS)
-
-        # Preenche os campos do login
-        username_field = wait.until(
-            EC.visibility_of_element_located((By.NAME, "username"))
-        )
-        password_field = wait.until(
-            EC.visibility_of_element_located((By.NAME, "password"))
-        )
-        username_field.send_keys(env_vars["username"])
-        password_field.send_keys(env_vars["password"])
-
-        # Clica no botão de login
-        btn = wait.until(EC.element_to_be_clickable((By.CLASS_NAME, "success")))
-        btn.click()
-        wait.until(EC.invisibility_of_element_located((By.NAME, "username")))
+        # Login no SUAP
+        wait = lib_suap.login_suap(driver, env_vars)
 
         # Acessa a página do chamado
-        driver.get("https://suap.ifrn.edu.br/centralservicos/chamado/"+ticket_id)
-
-        # Espera carregar os elementos da página do chamado
-        wait.until(
-            EC.presence_of_element_located(
-                (By.CSS_SELECTOR, "button.accordion-button")
-            )
-        )
-        wait.until(
-            EC.presence_of_element_located(
-                (By.CSS_SELECTOR, "div.flex-basis-100 dd")
-            )
-        )
-        wait.until(
-            EC.presence_of_element_located(
-                (By.CSS_SELECTOR, "a.popup-user-trigger")
-            )
-        )
+        lib_suap.page_ticket_details(driver, wait, ticket_id)
 
         # Obtendo o html e extraindo as informações do chamado
         html = driver.page_source

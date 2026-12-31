@@ -1,12 +1,8 @@
 import lib_chrome
 import lib_logs
+import lib_suap
 from lib_date import should_send_ticket
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.support.ui import WebDriverWait
 from bs4 import BeautifulSoup
-
-WAIT_TIMEOUT_SECONDS = 15
 
 def op_chamados(bot, chat_id_list, env_vars, sql_connection):
     lib_logs.print_log("-----Iniciando Verificação de Chamados")
@@ -20,30 +16,11 @@ def op_chamados(bot, chat_id_list, env_vars, sql_connection):
         return
 
     try:
-        # Acessa a página de login do SUAP
-        driver.get("https://suap.ifrn.edu.br/accounts/login/")
-        wait = WebDriverWait(driver, WAIT_TIMEOUT_SECONDS)
-
-        # Preenche os campos do login
-        username_field = wait.until(
-            EC.visibility_of_element_located((By.NAME, "username"))
-        )
-        password_field = wait.until(
-            EC.visibility_of_element_located((By.NAME, "password"))
-        )
-        username_field.send_keys(env_vars["username"])
-        password_field.send_keys(env_vars["password"])
-
-        # Clica no botão de login
-        btn = wait.until(EC.element_to_be_clickable((By.CLASS_NAME, "success")))
-        btn.click()
-        wait.until(EC.invisibility_of_element_located((By.NAME, "username")))
+        # Login no SUAP
+        wait = lib_suap.login_suap(driver, env_vars)
 
         # Acessa a área de chamados
-        driver.get("https://suap.ifrn.edu.br/centralservicos/listar_chamados_suporte/")
-        wait.until(
-            EC.presence_of_element_located((By.CSS_SELECTOR, "div.general-box"))
-        )
+        lib_suap.page_tickets_list(driver, wait)
 
         # Extraindo os chamados
         html = driver.page_source
