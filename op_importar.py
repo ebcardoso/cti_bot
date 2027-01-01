@@ -38,8 +38,8 @@ def op_importar(bot, msg, env_vars):
         lib_logs.save_error_log(str(e))
         lib_logs.print_log("-----Falha ao buscar o chamado")
     finally:
-        bot.delete_message(msg.chat.id, message_await.message_id)
         driver.quit()
+        bot.delete_message(msg.chat.id, message_await.message_id)
 
 # Métodos locais
 def _extract_ticket(html, ticket_id):

@@ -1,10 +1,11 @@
 import lib_chrome
 import lib_logs
 import lib_suap
+from lib_sql_connection import LibSqlConnection
 from lib_date import should_send_ticket
 from bs4 import BeautifulSoup
 
-def op_chamados(bot, chat_id_list, env_vars, sql_connection):
+def op_chamados(bot, chat_id_list, env_vars):
     lib_logs.print_log("-----Iniciando Verificação de Chamados")
 
     # Instância do navegador
@@ -16,6 +17,8 @@ def op_chamados(bot, chat_id_list, env_vars, sql_connection):
         return
 
     try:
+        sql_connection = LibSqlConnection()
+
         # Login no SUAP
         wait = lib_suap.login_suap(driver, env_vars)
 

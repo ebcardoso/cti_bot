@@ -35,8 +35,8 @@ def op_ocupacao(bot, msg, env_vars):
         lib_logs.save_error_log(str(e))
         lib_logs.print_log("-----Erro ao buscar ocupaçao do setor")
     finally:
-        bot.delete_message(msg.chat.id, message_await.message_id)
         driver.quit()
+        bot.delete_message(msg.chat.id, message_await.message_id)
 
 # Métodos Locais
 def _extract_people(html):

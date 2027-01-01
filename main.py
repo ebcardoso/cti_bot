@@ -16,6 +16,13 @@ from op_ocupacao import op_ocupacao
 # Classe principal do bot
 class main:
     def __init__(self):
+        self.env_vars = self._load_env_vars()
+
+        self.sql_connection = LibSqlConnection()
+        self.bot = telebot.TeleBot(self.env_vars["token"])
+        self._register_handlers()
+
+    def _load_env_vars(self):
         load_dotenv() # Loading environment variables from .env file
 
         env_keys = {
@@ -33,15 +40,12 @@ class main:
                 f"Variáveis ausentes no arquivo .env: {', '.join(missing_keys)}"
             )
 
-        self.env_vars = {
+        env_vars = {
             key: os.environ[env_key] for key, env_key in env_keys.items()
         }
-        self.env_vars["seconds_to_refresh"] = int(self.env_vars["seconds_to_refresh"])
-        self.env_vars["seconds_to_buffer"] = int(self.env_vars["seconds_to_buffer"])
-
-        self.sql_connection = LibSqlConnection()
-        self.bot = telebot.TeleBot(self.env_vars["token"])
-        self._register_handlers()
+        env_vars["seconds_to_refresh"] = int(env_vars["seconds_to_refresh"])
+        env_vars["seconds_to_buffer"] = int(env_vars["seconds_to_buffer"])
+        return env_vars
 
     def _register_handlers(self):
         self.bot.message_handler(["start"])(self.start)
@@ -92,7 +96,7 @@ class main:
                 # Thread que busca os chamados novos e envia aos usuários cadastrados
                 thread_find_tickets = threading.Thread(
                     target=op_chamados,
-                    args=(self.bot, chats_id, self.env_vars, self.sql_connection),
+                    args=(self.bot, chats_id, self.env_vars),
                     daemon=True,
                 )
                 thread_find_tickets.start()
@@ -100,19 +104,19 @@ class main:
             time.sleep(self.env_vars["seconds_to_refresh"])
 
     def can_use_bot(self, chat_id):
+        # Verifica se o horário atual está dentro do intervalo permitido
+        if not lib_date.within_time_range(
+            self.env_vars["allowed_initial_time"],
+            self.env_vars["allowed_final_time"],
+        ):
+            return False
+
         # Verifica se o usuário está cadastrado e autorizado a usar o bot
         try:
-            if not self.sql_connection.user_is_allowed(chat_id):
-                return False
+            return self.sql_connection.user_is_allowed(chat_id)
         except Exception as error:
             lib_logs.save_error_log(str(error))
             return False
-
-        # Verifica se o horário atual está dentro do intervalo permitido
-        return lib_date.within_time_range(
-            self.env_vars["allowed_initial_time"],
-            self.env_vars["allowed_final_time"],
-        )
 
     def run(self):
         thread_refresh = threading.Thread(
